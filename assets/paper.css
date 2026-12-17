@@ -47,6 +47,11 @@ nav .down{width:14px}
 h1,h2,h3,.subtitle{margin:0;font-family:var(--serif)}
 h1{font-size:clamp(43px,4.65vw,67px);letter-spacing:-.043em;font-weight:700;line-height:1.29;margin:25px 0 20px}
 .subtitle{font:400 clamp(17px,1.5vw,21px)/1.65 var(--sans);letter-spacing:.07em;color:var(--muted)}
+.byline{display:flex;align-items:center;flex-wrap:wrap;gap:3px 16px;margin-top:12px;font-size:14px;line-height:1.6;color:var(--muted)}
+.byline span{font-weight:500;color:var(--body)}
+.byline a{display:inline-flex;align-items:center;gap:6px}
+.byline .mail{width:1.1em;height:1.1em}
+.byline a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
 .actions{gap:30px;margin-top:41px;font-size:15px}
 .read{gap:23px;justify-content:center;min-height:49px;padding:0 24px;border-radius:5px;background:var(--ink);color:var(--paper);font-weight:500}
 .read:hover{color:white;background:var(--red)}
@@ -172,6 +177,7 @@ footer a{gap:10px;font-size:14px}
  h1{font-size:clamp(33px,9.95vw,53px);line-height:1.26;margin:16px 0 12px}
  :lang(en) h1{font-size:clamp(32px,8.7vw,47px)}
  .subtitle{font-size:16px}.actions{margin-top:23px;gap:25px}
+ .byline{font-size:13px;column-gap:12px;margin-top:9px}
  .read{min-height:43px;gap:18px}.browse span{display:grid}
  .art{width:min(105%,470px);margin:22px auto 0;align-self:center}
  .art-line{margin:10px 0 0;gap:12px}
