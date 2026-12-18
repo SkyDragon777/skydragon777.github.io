@@ -171,17 +171,67 @@
     page.dataset.theme=page.dataset.theme==='dark'?'light':'dark';
     try {localStorage.setItem('atlasTheme',page.dataset.theme)} catch {}
   };
+  const symbols=one('#symbols');
+  if(symbols){
+    const input=symbols.querySelector('input'),topic=symbols.querySelector('select');
+    // Keep case for single letters (m and M differ), accept TeX and Unicode forms.
+    const normalize=s=>s.normalize('NFKC').replace(/\\(?:mathbf|boldsymbol|mathrm|rm)\b/g,'')
+      .replace(/[∗⋆]/g,'*').replace(/[′’]/g,"'").replace(/[\\{}\s_^$-]/g,'');
+    const rows=[...symbols.querySelectorAll('.definition')].map(el=>({
+      el,group:el.parentElement.dataset.group,
+      aliases:el.dataset.alias.split(' ').map(normalize),
+      meaning:normalize(el.dataset.meaning).toLowerCase()
+    }));
+    function filterSymbols(){
+      const q=normalize(input.value),lower=q.toLowerCase();
+      const inTopic=r=>!topic.value||r.group===topic.value;
+      const exact=!!q&&rows.some(r=>inTopic(r)&&r.aliases.includes(q));
+      let count=0;
+      for(const row of rows){
+        const match=!q||row.aliases.includes(q)||(!exact&&(
+          row.aliases.some(a=>a.toLowerCase().includes(lower))||(q.length>1||/[^\x00-\x7F]/.test(q))&&row.meaning.includes(lower)));
+        row.el.hidden=!inTopic(row)||!match;
+        if(!row.el.hidden)count++;
+      }
+      for(const group of symbols.querySelectorAll('[data-group]'))group.hidden=!group.querySelector('.definition:not([hidden])');
+      symbols.querySelector('[role="status"]').textContent=count+(page.lang==='zh-CN'?' 项':count===1?' entry':' entries');
+      symbols.querySelector('.lookup-empty').hidden=!!count;
+      symbols.querySelector('.relations').hidden=!!q||!!topic.value;
+      drawer.scrollTop=0;
+    }
+    input.oninput=topic.onchange=filterSymbols;
+    input.onkeydown=e=>{
+      if(e.key==='Enter'&&!e.isComposing)symbols.querySelector('[data-group]:not([hidden]) .definition:not([hidden])')?.click();
+    };
+    symbols.querySelector('.clear-lookup').onclick=()=>{
+      input.value=topic.value='';
+      filterSymbols();
+      input.focus({preventScroll:true});
+    };
+    filterSymbols();
+  }
   all('[data-panel]').forEach(button=>button.onclick=()=>{
     const panel=document.getElementById(button.dataset.panel);
     drawer.querySelectorAll('[data-title]').forEach(p=>p.hidden=p!==panel);
     drawer.querySelector('strong').textContent=panel.dataset.title;
     drawer.setAttribute('aria-label',panel.dataset.title);
     if(!drawer.open)drawer.showModal();
+    if(panel===symbols&&matchMedia('(pointer:fine)').matches)symbols.querySelector('input').select();
     drawer.scrollTop=0;
+  });
+  function openSymbolsFromLink(){
+    if(symbols&&location.hash==='#symbols')one('nav [data-panel="symbols"]').click();
+  }
+  openSymbolsFromLink();
+  addEventListener('hashchange',openSymbolsFromLink);
+  drawer.addEventListener('close',()=>{
+    if(location.hash==='#symbols')history.replaceState(history.state,'',location.pathname+location.search);
   });
   drawer.querySelector('.bare').onclick=()=>drawer.close();
   drawer.querySelectorAll('a').forEach(a=>a.onclick=()=>drawer.close());
   all('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{
+    // Switching panels can resize the dialog before the button click bubbles.
+    if(event.target!==dialog)return;
     const box=dialog.getBoundingClientRect();
     if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();
   }));
@@ -226,7 +276,7 @@
     const lang=event.currentTarget;
     const section=document.getElementById(current);
     const readingLine=Number.parseFloat(getComputedStyle(section).scrollMarginTop)+8;
-    const nearest=[...section.querySelectorAll('h3[id],.history-top[id],figure[id],.equation[id],li[id]')].findLast(el=>el.getBoundingClientRect().top<=readingLine);
+    const nearest=[...section.querySelectorAll('h3[id],.roadmap[id],.history-top[id],figure[id],.equation[id],li[id]')].findLast(el=>el.getBoundingClientRect().top<=readingLine);
     const active=selected?.getBoundingClientRect();
     const inView=active&&active.bottom>readingLine-20&&active.top<innerHeight;
     const id=window.scrollY<one('.hero').clientHeight*.6?'top':inView?selected.id:nearest?.id||current;
