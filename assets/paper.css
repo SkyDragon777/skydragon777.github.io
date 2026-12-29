@@ -639,3 +639,16 @@ h3[id]:target{color:var(--red)}
  .dimer-bottom svg{max-width:172px}
  .dimer .split-values,.dimer .split-values p{font-size:8pt}
 }
+
+/* Keep the printed curves and live numeric summaries in the same units. */
+.peltier-plot .legend .dashed:before{background:none;border-top:2px dashed var(--color);height:0}
+.peltier-plot .control output{min-width:5.8em}
+.peltier-plot .controls{gap:8px 14px}
+.peltier-plot .readout{padding-top:6px;line-height:1.8;font-size:14px;text-align:center}
+.plot.peltier-plot svg text{font:18px var(--sans);font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+  .plot.peltier-plot svg text{font-size:21px}
+  .peltier-plot .readout{font-size:13px}
+  .peltier-plot .control input{width:32vw}
+  .art-line:has([data-model="surface"]){flex-wrap:wrap;gap:7px 12px}
+}
