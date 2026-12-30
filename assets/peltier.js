@@ -10,8 +10,8 @@
   const line=(a,b,c,d,stroke='var(--rule)',dash='')=>
     `<path d="M${a} ${b}L${c} ${d}" stroke="${stroke}" stroke-width="1.4" stroke-dasharray="${dash||'none'}"/>`;
   const dot=(t,y,color)=>`<circle cx="${x(t)}" cy="${y}" r="6" fill="${color}" stroke="var(--panel)" stroke-width="2"/>`;
-  const curve=(fn,color,dash='none')=>{
-    const path=Array.from({length:201},(_,i)=>x(i/200).toFixed(2)+','+fn(i/200).toFixed(2)).join(' ');
+  const curve=(fn,color,dash='none',steps=200)=>{
+    const path=Array.from({length:steps+1},(_,i)=>x(i/steps).toFixed(2)+','+fn(i/steps).toFixed(2)).join(' ');
     return `<polyline points="${path}" stroke="${color}" fill="none" stroke-width="3.6" stroke-linejoin="round" stroke-dasharray="${dash}"/>`;
   };
   const grid=(top,bottom,name,ticks,axis,guide=.5)=>
@@ -20,10 +20,10 @@
     (guide===null?'':line(x(guide),top,x(guide),bottom,muted,'5 6'))+
     axis.map(([t,val])=>label(x(t),bottom+29,val)).join('');
   const halves=(y,m)=>[[y(m),fmt(m,2)],[y(0),0],[y(-m),fmt(-m,2)]];
-  function setup(key,height,keys,controls,draw,choices){
+  function setup(key,height,keys,controls,draw,choices,presets){
     const figure=document.querySelector('[data-plot="'+key+'"]'),plot=figure.querySelector('.plot');
     plot.classList.add('peltier-plot');
-    const options=choices?`<div class="switch" role="group" aria-label="${L('局域刚度','Local stiffnesses')}">${choices.map(c=>'<button>'+c+'</button>').join('')}</div>`:'';
+    const options=choices?`<div class="switch" role="group" aria-label="${presets?L('端点阻尼','End damping'):L('局域刚度','Local stiffnesses')}">${choices.map(c=>'<button>'+c+'</button>').join('')}</div>`:'';
     const legend=keys.map(([t,c,dashed])=>`<span style="--color:${c}" class="${dashed?'dashed':''}">${t}</span>`).join('');
     const sliders=controls.map(([t,min,max,step,v])=>
       `<label class="control">${t}<input aria-label="${t}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"><output></output></label>`).join('');
@@ -38,12 +38,19 @@
         el.nextElementSibling.value=values[i];
         el.setAttribute('aria-valuetext',values[i]);
       });
-      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===selected));
+      buttons.forEach((b,i)=>{
+        const active=presets?Number(inputs[0].value)===presets[i]:i===selected;
+        b.setAttribute('aria-pressed',active);
+      });
       plot.querySelector('svg').innerHTML=graphic;
       plot.querySelector('.readout').textContent=summary;
     }
     inputs.forEach(el=>el.oninput=update);
-    buttons.forEach((b,i)=>b.onclick=()=>{selected=i;update()});
+    buttons.forEach((b,i)=>b.onclick=()=>{
+      if(presets)inputs[0].value=presets[i];
+      else selected=i;
+      update();
+    });
     update();
   }
 
@@ -164,5 +171,54 @@
         label(320,377,L('流出 = 热浴输入 + 外场做功 − 储能变化率','Outflow = bath input + drive power − storage rate'),ink);
       return {graphic,values:[String(m),angle+'°'],summary:
         L('左热浴输入 ','Left bath ')+signed(values[0])+L('　·　截面能流 ','   ·   Across cut ')+signed(values[3])};
+    });
+
+  // Fig. 6: precomputed real Lyapunov solutions, including the actual sign change.
+  const samples=chain.contacts;
+  const zeroIndex=samples.findIndex(row=>row[2]===0);
+  const logPosition=gamma=>(log10(gamma)+2)/2;
+  const contactTrace=(col,y,color,dash='none')=>{
+    const points=samples.map(row=>x(logPosition(row[0])).toFixed(3)+','+y(row[col]).toFixed(4)).join(' ');
+    return `<polyline points="${points}" stroke="${color}" fill="none" stroke-width="3.6" stroke-linejoin="round" stroke-dasharray="${dash}"/>`;
+  };
+  setup('contacts',384,[[L('左热浴输入','Left bath input'),blue],[L('第六条键流出','Outflow on bond six'),red,true]],
+    [['γ / Ω*',0,samples.length-1,1,zeroIndex]],index=>{
+      const [gamma,bath,current]=samples[index],t=logPosition(gamma);
+      const y=v=>247-1840*v;
+      const ticks=[-.03,0,.03,.06,.09].map(v=>[y(v),fmt(v,2)]);
+      const axis=[.01,.03,.1,.3,1].map(v=>[logPosition(v),v]);
+      const fixed=logPosition(samples[zeroIndex][0]);
+      const graphic=grid(52,302,L('慢驱功率系数','Slow-drive power coefficient'),ticks,axis,t)+
+        line(x(0),y(0),x(1),y(0),muted)+contactTrace(1,y,blue)+contactTrace(2,y,red,'9 5')+
+        `<circle cx="${x(fixed)}" cy="${y(0)}" r="6" fill="var(--panel)" stroke="${red}" stroke-width="2"/>`+
+        label(x(fixed)+14,281,L('零点 0.032606','Zero at 0.032606'),red,'start')+
+        dot(t,y(bath),blue)+dot(t,y(current),red)+
+        label(x(.5),370,L('端点阻尼 γ / Ω*（对数刻度）','End damping γ / Ω*   (log scale)'),ink);
+      const signed=v=>(v>0?'+':'')+v.toFixed(6).replace('-','−');
+      return {graphic,values:[fmt(gamma,6)],summary:
+        L('左热浴 ','Bath ')+signed(bath)+L('　·　外功 ','   ·   Work ')+signed(current-bath)+
+        L('　·　流出 ','   ·   Outflow ')+signed(current)};
+    },['γ / Ω* = 0.01',L('定位零点','Find zero'),'γ / Ω* = 0.5'],
+    [0,zeroIndex,samples.findIndex(row=>row[0]===.5)]);
+
+  // Fig. 7: dimensionless slope, with an open endpoint at loss of stiffness.
+  const limitFlux=1.380649e-23*340*2*PI*10/(.4e-9)**2/4;
+  setup('envelope',370,[[L('全区平均斜率 2Q|r̄₀|','Zone slope 2Q|r̄₀|'),blue],[L('上限 1','Bound 1'),red,true]],
+    [[L('耦合 ρ','Coupling ρ'),0,.999,.001,.38],[L('刚度差 z','Contrast z'),.01,.99,.01,.43]],(rho,z)=>{
+      const slope=u=>{
+        const xi=z*sqrt(1-u*u);
+        return u/(Math.hypot(xi,u)+xi);
+      };
+      const y=v=>283-221*v,s=slope(rho);
+      const ticks=[0,.25,.5,.75,1].map(v=>[y(v),v]);
+      const graphic=grid(54,283,L('无量纲斜率','Dimensionless slope'),ticks,[[0,0],[.25,.25],[.5,.5],[.75,.75],[1,1]],rho)+
+        line(x(0),y(1),x(1),y(1),red,'9 6')+
+        curve(t=>y(slope(t)),blue,'none',1000)+line(x(0),y(s),x(rho),y(s),muted,'4 6')+
+        dot(rho,y(s),blue)+
+        `<circle cx="${x(1)}" cy="${y(1)}" r="5" fill="var(--panel)" stroke="${blue}" stroke-width="2.5"/>`+
+        label(x(.5),350,L('零场耦合 ρ = 2|g| / Q','Zero-field coupling ρ = 2|g| / Q'),ink);
+      return {graphic,values:[fmt(rho,3),fmt(z,2)],summary:
+        L('斜率 ','Slope ')+fmt(s,5)+L('　·　线性外推至 η₀ = Q/2 时 ','   ·   Linear extrapolation to η₀ = Q/2 gives ')+
+        fmt(limitFlux*s,5)+' W/m²'};
     });
 })();
