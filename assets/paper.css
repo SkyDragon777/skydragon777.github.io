@@ -652,3 +652,36 @@ h3[id]:target{color:var(--red)}
   .peltier-plot .control input{width:32vw}
   .art-line:has([data-model="surface"]){flex-wrap:wrap;gap:7px 12px}
 }
+
+/* Study 03. Keep the proposal and its test together on narrow screens. */
+#assessment .tabular td:first-child{width:24%}
+#assessment .tabular td:nth-child(2){width:42%}
+#assessment .tabular td{vertical-align:top}
+@media screen and (max-width:640px){
+  .art-line:has([data-model="lead"]){flex-wrap:wrap;gap:7px 12px}
+  article:has(#verdict) table{min-width:0;font-size:13px}
+  article:has(#verdict) :is(td,th){padding:10px 6px;white-space:normal;overflow-wrap:anywhere}
+  #assessment .tabular :is(table,tbody,tr,td){display:block}
+  #assessment .tabular tr:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #assessment .tabular tr{margin:0 0 20px;border-bottom:1px solid var(--rule)}
+  #assessment .tabular td:nth-child(n){width:100%;padding:6px 10px;border:0;font-size:14px}
+  #assessment .tabular td:first-child{background:var(--hover);font-weight:600}
+  #assessment .tabular td:last-child{padding-top:0;padding-bottom:12px}
+  #assessment .tabular td:last-child:before{content:"关键检验　";color:var(--red);font-size:13px}
+  :lang(en) #assessment .tabular td:last-child:before{content:"Test　"}
+  .mechanism-plot .control{width:min(100%,300px)}
+  .mechanism-plot .control input{min-width:0;flex:1}
+  .mechanism-plot .control output{text-align:right}
+}
+@media print{
+  #assessment table{break-inside:auto}
+  #assessment tr{break-inside:avoid}
+}
+
+.mechanism-plot .reverse-sign{
+  border:1px solid var(--rule);color:var(--blue);background:var(--paper);
+  font-size:13px;padding:7px 16px;border-radius:22px
+}
+.mechanism-plot .reverse-sign:hover{background:var(--hover)}
+.mechanism-plot .reverse-sign:disabled{opacity:.52;cursor:default}
+@media print{[data-plot="isospectral"] .plot{max-width:435px}}
