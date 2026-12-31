@@ -685,3 +685,43 @@ h3[id]:target{color:var(--red)}
 .mechanism-plot .reverse-sign:hover{background:var(--hover)}
 .mechanism-plot .reverse-sign:disabled{opacity:.52;cursor:default}
 @media print{[data-plot="isospectral"] .plot{max-width:435px}}
+
+/* A single study with separately addressable derivations. */
+.study-nav{justify-content:center;border-bottom:1px solid var(--rule);gap:clamp(19px,4vw,66px);text-align:center}
+.study-nav a{min-height:54px;justify-content:center;position:relative}
+.study-nav a[aria-current]{color:var(--red);font-weight:600}
+.study-nav a[aria-current]::after{content:"";position:absolute;bottom:0;height:2px;left:0;right:0;background:currentColor}
+.entry.chapter-entry{margin-left:22px;padding:13px 0;gap:5px}
+.entry.chapter-entry strong{font-size:18px}
+.entry.chapter-entry b{color:var(--muted)}
+.entry[aria-current] strong{color:var(--red)}
+[data-study="thermopolarization"] table{min-width:0}
+[data-study="thermopolarization"] th{white-space:normal}
+[data-study="thermopolarization"] td{vertical-align:top}
+#overview-grid+.tabular :is(td,th){text-align:center;padding:9px 6px}
+#overview-grid+.tabular :is(td,th):first-child{text-align:left}
+#overview-grid+.tabular tr:hover{background:var(--hover)}
+#overview-grid+.tabular td:not(:first-child){font-family:Arial,"Segoe UI Symbol",sans-serif}
+@media screen and (min-width:761px){
+ [data-study="thermopolarization"]:lang(zh-CN) h1{font-size:clamp(33px,4.16vw,60px)}
+ [data-study="thermopolarization"]:lang(en) h1{font-size:clamp(32px,3.76vw,54px)}
+}
+@media screen and (max-width:760px){
+ .study-nav{font-size:13px;line-height:1.4;display:grid;grid-template-columns:1fr 1.45fr 1.45fr;gap:12px;padding:0 4%}
+ [data-study="thermopolarization"]:lang(zh-CN) h1{font-size:min(9.45vw,52px)}
+ [data-study="thermopolarization"] :is(th,td){padding:9px 6px;font-size:13px;overflow-wrap:anywhere}
+ #overview-grid+.tabular :is(th,td){padding:9px 2px;font-size:12px}
+ #overview-grid+.tabular :is(td,th):first-child{width:32%}
+ #theories+.tabular td:first-child{max-width:27vw}
+}
+@media print{
+ .study-nav{display:none}
+ #overview-grid+.tabular :is(th,td){padding:3pt}
+ [data-study="thermopolarization"] tr{break-inside:avoid}
+}
+
+@media screen and (max-width:600px){
+ #overview-grid+.tabular table{table-layout:fixed}
+ #overview-grid+.tabular th:not(:first-child){word-break:keep-all;overflow-wrap:normal}
+ :lang(en) #overview-grid+.tabular th:not(:first-child){writing-mode:vertical-rl;white-space:nowrap;padding:9px 1px}
+}

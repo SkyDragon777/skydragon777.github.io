@@ -39,7 +39,7 @@
       ${plate(-.16,'blue',.82)}
       <g fill="none" stroke="currentColor" stroke-dasharray="4 4"><path d="M98 85L64 49H19M586 115L611 78H664M388 35L388 61"/></g>
       <text x="16" y="38" fill="var(--blue)">−ΔT</text><text x="605" y="67" fill="var(--red)">+ΔT</text>
-      <text x="388" y="26" text-anchor="middle" fill="var(--ink)" font-size="22">x = d/2</text>${arrows}</svg>`;
+      <text x="388" y="26" text-anchor="middle" fill="var(--ink)" font-size="22">${document.body.dataset.study==='thermopolarization'?'x = 0':'x = d/2'}</text>${arrows}</svg>`;
     label.textContent=bulk?L('均匀热流在两端中断','Flux ends at the contacts'):L('两侧各自吸热或放热','Local heat exchange');
     root.setAttribute('aria-label',L('左侧冷、右侧热。','Cool left, warm right. ')+label.textContent);
     for(const button of buttons)button.setAttribute('aria-pressed',button.dataset.model===key);
